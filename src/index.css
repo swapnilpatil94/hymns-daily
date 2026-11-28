@@ -135,7 +135,7 @@ blockquote { margin: 0 0 10px; font-size: 1.28rem; line-height: 1.5; font-style:
 .vline { display: block }
 .refrain { font-style: italic; margin: .9em 0 1.4em; padding: .7em 1em; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: color-mix(in srgb, var(--fg) 88%, var(--gold)) }
 .verse:first-child .vnum { margin-top: 0 }
-.sheet { background: #fffdf6; border-radius: 6px; margin: 14px 0; padding: 6px; overflow-x: auto; border: 1px solid var(--line) }
+.sheet { background: #fffdf6; color: #2a1b0e; border-radius: 6px; margin: 14px 0; padding: 6px; overflow-x: auto; border: 1px solid var(--line) }
 .credits { color: var(--muted); font-size: .85rem; margin-top: 26px; text-align: center; font-style: italic }
 .credits p { margin: 4px 0 }
 .settings label { display: grid; gap: 2px; margin: 14px 0; color: var(--muted); font-style: italic }
