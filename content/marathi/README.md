@@ -4,15 +4,9 @@ The app code is ready. The Marathi language switch appears in Settings as soon a
 
 ## Type one hymn
 
-1. Pick a row below and open the [1878 scan](https://archive.org/details/sacredsongs00unse). The printed hymn number is above each hymn.
-2. In `drafts.json`, fill in that record. Type **only from the scan**, never from a modern book or website.
-   - `title`: the Marathi heading printed over the hymn.
-   - `verses`: one list per verse, one string per printed line. Leave out verse numbers.
-   - `refrain`: the repeated lines, or `[]`.
-   - Use `।` and `॥` for dandas, not `|`.
-3. A second Marathi reader compares it with the scan and puts their initials in `proofreadBy`.
-4. Someone sings it against the English tune. If it fits, set `tuneChecked` to `true`; otherwise it ships as text only.
-5. Move the record into `src/data/hymns.mr.json` and run `npm test`. It lists anything that stops the record shipping.
+Open the file for that hymn in [`typing/`](typing/README.md), type it from the [1878 scan](https://archive.org/details/sacredsongs00unse), have a second Marathi reader proofread it, then run `npm run marathi:import`. A hymn ships as text only until someone has sung it to the English tune (`tune_checked`).
+
+`drafts.json` holds the source and translator details for each record. The importer combines them with the typing files and writes `src/data/hymns.mr.json`.
 
 ## Clearance rule (enforced by the tests)
 

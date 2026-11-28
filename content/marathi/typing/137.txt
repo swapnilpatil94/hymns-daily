@@ -1,0 +1,16 @@
+# Hymn 137 in the 1878 book "Sacred Songs"
+# Sing to: 139. My Faith Looks Up To Thee
+# Scan: https://archive.org/details/sacredsongs00unse/page/n69/mode/2up
+# Type only from the scan. Instructions: README.md in this folder.
+
+# Syllables in each line of one verse. Compare with the metre printed above the hymn.
+syllables: 6 6 4 6 6 6 4
+# Initials of the second person who compared your typing with the scan.
+proofread_by:
+# yes = someone sang it to the tune above and it fits.
+tune_checked: no
+
+title:
+
+[verse]
+

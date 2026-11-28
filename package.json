@@ -16,6 +16,7 @@
     "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug",
     "test:sweep": "FULL_SWEEP=1 vitest run tests/audio-runtime.test.ts",
     "smoke": "node scripts/smoke.mjs",
+    "marathi:import": "node scripts/marathi-import.mjs",
     "e2e": "node scripts/e2e.mjs",
     "release:check": "node scripts/release-check.mjs",
     "audit:prod": "npm audit --omit=dev"

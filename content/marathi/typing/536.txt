@@ -1,0 +1,16 @@
+# Hymn 536 in the 1878 book "Sacred Songs"
+# Sing to: 124. Lo! He Comes With Clouds Descending
+# Scan: https://archive.org/details/sacredsongs00unse
+# Type only from the scan. Instructions: README.md in this folder.
+
+# Syllables in each line of one verse. Compare with the metre printed above the hymn.
+syllables: 8 7 8 7 12 7
+# Initials of the second person who compared your typing with the scan.
+proofread_by:
+# yes = someone sang it to the tune above and it fits.
+tune_checked: no
+
+title:
+
+[verse]
+

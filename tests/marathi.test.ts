@@ -8,6 +8,7 @@ import { stripAbcText } from '../src/lib/abc'
 import { strings } from '../src/lib/i18n'
 import { MR_ID_OFFSET, buildMarathi, clearanceProblems, type MarathiRecord } from '../src/lib/marathi'
 import { azLetter, buildIndex, search } from '../src/lib/search'
+import { countAksharas, importTyped, parseTyped, typingWarnings } from '../src/lib/marathiTyping'
 import { sanitize } from '../src/lib/store'
 import { devanagariNumber, displayLines, normalize } from '../src/lib/text'
 
@@ -92,6 +93,37 @@ describe('Marathi interface', () => {
       const out = stripAbcText(readFileSync(`public/abc/${file}`, 'utf8'))
       expect(out, file).not.toMatch(/^(?:[wWT]:|%%(?:begintext|text|center)\b)/m)
       expect(abcjs.parseOnly(out)[0].lines.some((l) => 'staff' in l), file).toBe(true)
+    }
+  })
+})
+
+describe('typing files', () => {
+  it('counts syllables', () => {
+    const words: [string, number][] = [['नमुना', 3], ['प्रार्थना', 3], ['स्तुती', 2], ['संत', 2], ['ऱ्हस्व', 2], ['आणि', 2], ['ओळ आहे ।', 4]]
+    for (const [word, n] of words) expect(countAksharas(word), word).toBe(n)
+  })
+  const typed = ['# comment', 'syllables: 4 4', 'proofread_by: TP', 'tune_checked: no', 'title: चाचणी शीर्षक', '[verse]', '१ नमुना ओळ |', 'नमुना ओळ ||', '[refrain]', 'चाचणी ओळ'].join('\r\n')
+  it('reads titles, verses and refrains, tidying verse numbers and dandas', () => {
+    const t = parseTyped(typed)
+    expect(t).toMatchObject({ title: 'चाचणी शीर्षक', proofreadBy: 'TP', refrain: ['चाचणी ओळ'] })
+    expect(t.verses).toEqual([['नमुना ओळ ।', 'नमुना ओळ ॥']])
+  })
+  it('warns about lines whose count looks wrong', () => {
+    expect(typingWarnings(parseTyped(typed))).toEqual(['verse 1 line 1: 5 syllables, expected 4', 'verse 1 line 2: 5 syllables, expected 4'])
+  })
+  it('imports only finished, proofread text', () => {
+    const draft = { ...sample, title: '', verses: [], refrain: [], proofreadBy: '' }
+    const run = (text?: string) => importTyped([draft], () => text, hymns)
+    expect(run(undefined).rows[0].state).toBe('empty')
+    expect(run(typed.replace('proofread_by: TP', 'proofread_by:')).records).toEqual([])
+    expect(run(typed).records).toHaveLength(1)
+    expect(run(typed).records[0].tuneChecked).toBe(false)
+    expect(run(typed.replace('tune_checked: no', 'tune_checked: 25')).records[0].tuneChecked).toBe(true)
+  })
+  it('has an unfilled or valid file for every draft', () => {
+    for (const d of drafts as MarathiRecord[]) {
+      const t = parseTyped(readFileSync(`content/marathi/typing/${d.source.number}.txt`, 'utf8'))
+      expect(t.syllables.length, `${d.source.number}`).toBeGreaterThan(0)
     }
   })
 })

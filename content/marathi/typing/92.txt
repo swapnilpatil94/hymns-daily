@@ -1,0 +1,16 @@
+# Hymn 92 in the 1878 book "Sacred Songs"
+# Sing to: 41. Christ The Lord Is Risen Today (Lyra); 42. Christ The Lord Is Risen Today (Lyra)
+# Scan: https://archive.org/details/sacredsongs00unse/page/n55/mode/2up
+# Type only from the scan. Instructions: README.md in this folder.
+
+# Syllables in each line of one verse. Compare with the metre printed above the hymn.
+syllables: 7 7 7 7
+# Initials of the second person who compared your typing with the scan.
+proofread_by:
+# yes = someone sang it to the tune above and it fits (or the app number of the tune that fits).
+tune_checked: no
+
+title:
+
+[verse]
+
