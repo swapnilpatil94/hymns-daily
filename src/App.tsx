@@ -10,20 +10,19 @@ import { Settings } from './ui/Settings'
 import { icons } from './ui/Ornament'
 
 type Tab = 'today' | 'hymns' | 'favs' | 'settings'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'today', label: 'Today' }, { id: 'hymns', label: 'Hymns' }, { id: 'favs', label: 'Saved' }, { id: 'settings', label: 'Settings' },
-]
+const TABS: Tab[] = ['today', 'hymns', 'favs', 'settings']
 const TAB_BAR_DP = 64
 
 interface Route { tab: Tab; hymn: number | null; autoplay: boolean }
 
 function Shell({ route, setRoute }: { route: Route; setRoute(r: Route): void }) {
-  const { data, adsEnabled } = useApp()
+  const { data, adsEnabled, lang, t } = useApp()
   const { theme } = data.settings
   const inDetail = route.hymn !== null
   const bannerScreen = inDetail || route.tab === 'hymns'
 
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
+  useEffect(() => { document.documentElement.lang = lang }, [lang])
 
   // Adaptive banner on list + detail only. Lyrics scroll inside a container padded by the banner height.
   useEffect(() => {
@@ -45,9 +44,9 @@ function Shell({ route, setRoute }: { route: Route; setRoute(r: Route): void }) 
         : <Settings />}
       </main>
       {!inDetail && (
-        <nav className="tabs" aria-label="Main">
-          {TABS.map((t) => (
-            <button key={t.id} aria-current={route.tab === t.id} onClick={() => setRoute({ tab: t.id, hymn: null, autoplay: false })}>{icons[t.id]}<span>{t.label}</span></button>
+        <nav className="tabs" aria-label={t.mainNav}>
+          {TABS.map((id) => (
+            <button key={id} aria-current={route.tab === id} onClick={() => setRoute({ tab: id, hymn: null, autoplay: false })}>{icons[id]}<span>{t.tabs[id]}</span></button>
           ))}
         </nav>
       )}

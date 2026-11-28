@@ -2,20 +2,21 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import abcjs from 'abcjs'
 import { alternatives, hymnByNumber } from '../data/hymns'
 import { abcUrl, createPlayer, unlockAudio, type Player } from '../lib/audio'
-import { verseLines } from '../lib/text'
+import { devanagariNumber, displayLines } from '../lib/text'
+import { stripAbcText } from '../lib/abc'
 import { Divider, PauseIcon, PlayIcon, roman } from './Ornament'
 import { STORE_URL } from '../lib/ids'
 import { useApp } from '../state'
 import type { Hymn } from '../types'
 
 async function share(h: Hymn): Promise<void> {
-  const text = `${h.title}\n\n${verseLines(h.verses[0]).join('\n')}\n\nHymns Daily: ${STORE_URL}`
+  const text = `${h.title}\n\n${displayLines(h.lang, h.verses[0]).join('\n')}\n\nHymns Daily: ${STORE_URL}`
   if (navigator.share) await navigator.share({ title: h.title, text }).catch(() => {})
   else await navigator.clipboard?.writeText(text)
 }
 
 export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boolean; onBack(): void }) {
-  const { data, setSettings, toggleFavourite, openHymn, audioPlaying } = useApp()
+  const { data, setSettings, toggleFavourite, openHymn, audioPlaying, t } = useApp()
   const hymn = hymnByNumber(n)
   const { fontSize, instrument } = data.settings
   const [playing, setPlaying] = useState(false)
@@ -28,8 +29,8 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
   const playerRef = useRef<Player | null>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
 
-  const loadAbc = useCallback(async (h: Hymn): Promise<string> => {
-    abcRef.current ??= await (await fetch(abcUrl(h.abcFile))).text()
+  const loadAbc = useCallback(async (file: string): Promise<string> => {
+    abcRef.current ??= await (await fetch(abcUrl(file))).text()
     return abcRef.current
   }, [])
 
@@ -41,7 +42,7 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
   }, [audioPlaying])
 
   const toggle = useCallback(async () => {
-    if (!hymn) return
+    if (!hymn?.abcFile) return
     unlockAudio() // must run synchronously inside the tap, before any await
     const p = playerRef.current
     if (p?.isPlaying()) { p.pause(); audioPlaying.current = false; setPlaying(false); return }
@@ -49,7 +50,7 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
       setError('')
       if (p) { await p.play() } else {
         setLoading(true)
-        const abc = await loadAbc(hymn)
+        const abc = await loadAbc(hymn.abcFile)
         const np = await createPlayer({ abc, instrument, tempoPct: tempo, transpose, onEnd: () => { audioPlaying.current = false; setPlaying(false); playerRef.current = null } })
         playerRef.current = np
         await np.play()
@@ -58,11 +59,11 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
       setPlaying(true)
     } catch (e) {
       console.warn(e)
-      setError('Audio could not start. Please try again.')
+      setError(t.audioError)
     } finally {
       setLoading(false)
     }
-  }, [hymn, instrument, tempo, transpose, loadAbc, audioPlaying])
+  }, [hymn, instrument, tempo, transpose, loadAbc, audioPlaying, t])
 
   // Changing tempo/transpose/instrument/hymn rebuilds the synth on next Play.
   useEffect(() => dispose, [n, tempo, transpose, instrument, dispose])
@@ -70,55 +71,60 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
 
   // Sheet music is parsed/rendered lazily only when requested.
   useEffect(() => {
-    if (!showMusic || !hymn || !sheetRef.current) return
+    if (!showMusic || !hymn?.abcFile || !sheetRef.current) return
     let cancelled = false
-    void loadAbc(hymn).then((abc) => { if (!cancelled && sheetRef.current) abcjs.renderAbc(sheetRef.current, abc, { responsive: 'resize', add_classes: true }) })
+    void loadAbc(hymn.abcFile).then((abc) => { if (!cancelled && sheetRef.current) abcjs.renderAbc(sheetRef.current, hymn.lang === 'en' ? abc : stripAbcText(abc), { responsive: 'resize', add_classes: true }) })
     return () => { cancelled = true }
   }, [showMusic, hymn, loadAbc])
 
-  if (!hymn) return <div className="screen pad"><button onClick={onBack}>Back</button><p>Hymn not found.</p></div>
+  if (!hymn) return <div className="screen pad"><button onClick={onBack}>{t.back}</button><p>{t.notFound}</p></div>
   const fav = data.favourites.includes(n)
   const alts = alternatives(hymn)
 
   return (
     <div className="screen detail">
       <header className="bar">
-        <button aria-label="Back" onClick={onBack}>←</button>
-        <span className="bartitle">No. {hymn.n}</span>
-        <button aria-label={fav ? 'Remove favourite' : 'Add favourite'} aria-pressed={fav} className={fav ? 'heart on' : 'heart'} onClick={() => toggleFavourite(n)}>{fav ? '♥' : '♡'}</button>
-        <button aria-label="Share" onClick={() => void share(hymn)}>Share</button>
+        <button aria-label={t.back} onClick={onBack}>←</button>
+        <span className="bartitle">{t.numberLabel(hymn.number)}</span>
+        <button aria-label={fav ? t.removeFavourite : t.addFavourite} aria-pressed={fav} className={fav ? 'heart on' : 'heart'} onClick={() => toggleFavourite(n)}>{fav ? '♥' : '♡'}</button>
+        <button aria-label={t.share} onClick={() => void share(hymn)}>{t.share}</button>
       </header>
       <div className="scroll pad">
-        <h1>{hymn.title}</h1>
+        <h1 lang={hymn.lang}>{hymn.title}</h1>
         <Divider />
         {alts.length > 0 && (
-          <p className="muted">Tune: {hymn.tune}. Also set to: {alts.map((a) => <button key={a.n} className="link" onClick={() => openHymn(a.n)}>{a.tune}</button>)}</p>
+          <p className="muted">{t.tuneLabel(hymn.tune)}. {t.alsoSetTo} {alts.map((a) => <button key={a.n} className="link" onClick={() => openHymn(a.n)}>{a.tune}</button>)}</p>
         )}
-        <section className="player" aria-label="Audio player">
-          <button className={playing ? 'primary playbtn on' : 'primary playbtn'} disabled={loading} onClick={() => void toggle()}>{loading ? <span>…</span> : playing ? <PauseIcon /> : <PlayIcon />}<span className="sr">{loading ? 'Loading…' : playing ? 'Pause' : 'Play'}</span></button>
-          <label>Tempo {tempo}%<input type="range" min={50} max={130} step={5} value={tempo} onChange={(e) => setTempo(+e.target.value)} /></label>
-          <div className="transpose" role="group" aria-label="Transpose">
-            <button aria-label="Down a semitone" disabled={transpose <= -3} onClick={() => setTranspose(transpose - 1)}>−</button>
-            <span>Key {transpose > 0 ? `+${transpose}` : transpose}</span>
-            <button aria-label="Up a semitone" disabled={transpose >= 3} onClick={() => setTranspose(transpose + 1)}>+</button>
-          </div>
-          <label>Text size<input type="range" min={16} max={36} value={fontSize} onChange={(e) => setSettings({ fontSize: +e.target.value })} /></label>
+        <section className="player" aria-label={t.audioPlayer}>
+          {hymn.abcFile && (
+            <>
+              <button className={playing ? 'primary playbtn on' : 'primary playbtn'} disabled={loading} onClick={() => void toggle()}>{loading ? <span>…</span> : playing ? <PauseIcon /> : <PlayIcon />}<span className="sr">{loading ? t.loading : playing ? t.pause : t.play}</span></button>
+              <label>{t.tempo(tempo)}<input type="range" min={50} max={130} step={5} value={tempo} onChange={(e) => setTempo(+e.target.value)} /></label>
+              <div className="transpose" role="group" aria-label={t.transpose}>
+                <button aria-label={t.down} disabled={transpose <= -3} onClick={() => setTranspose(transpose - 1)}>−</button>
+                <span>{t.key(transpose > 0 ? `+${transpose}` : String(transpose))}</span>
+                <button aria-label={t.up} disabled={transpose >= 3} onClick={() => setTranspose(transpose + 1)}>+</button>
+              </div>
+            </>
+          )}
+          <label>{t.textSize}<input type="range" min={16} max={36} value={fontSize} onChange={(e) => setSettings({ fontSize: +e.target.value })} /></label>
         </section>
         {error && <p role="alert" className="error">{error}</p>}
-        <article className="lyrics" style={{ fontSize }}>
+        <article className="lyrics" lang={hymn.lang} style={{ fontSize }}>
           {hymn.verses.map((v, i) => (
             <div key={i}>
-              <p className="verse"><span className="vnum" aria-label={`Verse ${i + 1}`}>{roman(i + 1)}</span>{verseLines(v).map((l, j) => <span key={j} className="vline">{l}</span>)}</p>
-              {hymn.refrain && <p className="refrain">{verseLines(hymn.refrain).map((l, j) => <span key={j} className="vline">{l}</span>)}</p>}
+              <p className="verse"><span className="vnum" aria-label={t.verseLabel(i + 1)}>{hymn.lang === 'en' ? roman(i + 1) : devanagariNumber(i + 1)}</span>{displayLines(hymn.lang, v).map((l, j) => <span key={j} className="vline">{l}</span>)}</p>
+              {hymn.refrain && <p className="refrain">{displayLines(hymn.lang, hymn.refrain).map((l, j) => <span key={j} className="vline">{l}</span>)}</p>}
             </div>
           ))}
         </article>
-        <button onClick={() => setShowMusic(!showMusic)}>{showMusic ? 'Hide music' : 'Show music'}</button>
+        {hymn.abcFile && <button onClick={() => setShowMusic(!showMusic)}>{showMusic ? t.hideMusic : t.showMusic}</button>}
         {showMusic && <div ref={sheetRef} className="sheet" />}
         <footer className="credits">
-          {hymn.scripture && <p>Scripture: {hymn.scripture}</p>}
+          {hymn.scripture && <p>{t.scripture(hymn.scripture)}</p>}
           <p>{hymn.credit.replace(/\s*This score is a part of.*$/, '')}</p>
-          <p>Open Hymnal Project (public domain)</p>
+          {hymn.source && <p>{t.textFrom(hymn.source)}</p>}
+          {hymn.abcFile && <p>{hymn.lang === 'en' ? 'Open Hymnal Project (public domain)' : t.tuneLabel('Open Hymnal Project (public domain)')}</p>}
         </footer>
       </div>
     </div>

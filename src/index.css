@@ -153,3 +153,17 @@ blockquote { margin: 0 0 10px; font-size: 1.28rem; line-height: 1.5; font-style:
 .promoposter { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #0b0a16; min-height: 0 }
 .promoposter img { display: block; width: 100%; height: auto }
 .promoplay { position: absolute; inset: 0; margin: auto; width: 68px; height: 68px; display: grid; place-items: center; border-radius: 50%; font-size: 26px; color: #21160a; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); box-shadow: 0 0 40px var(--glow) }
+
+/* ---- Marathi (Devanagari). Letter spacing breaks the headline stroke and the script has no italic. ---- */
+:root:lang(mr) { --serif: 'EB Garamond', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; --display: 'Cinzel', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif; --head: 'Cormorant Garamond', 'Noto Serif Devanagari', 'Noto Sans Devanagari', serif }
+:lang(mr), input:lang(mr)::placeholder { letter-spacing: 0 !important; font-style: normal !important; text-transform: none !important }
+.lyrics:lang(mr) { line-height: 1.85 }
+.preview:lang(mr) { line-height: 1.75 }
+.preview:lang(mr)::first-letter { float: none; font: inherit; color: inherit; padding: 0 }
+.rowtitle:lang(mr) { line-height: 1.5 }
+.detail h1:lang(mr), h3:lang(mr) { line-height: 1.4 }
+.tabs button:lang(mr) { font-size: .8rem }
+.eyebrow:lang(mr), .rowsub:lang(mr), .streak:lang(mr), .bartitle:lang(mr) { font-size: .85rem }
+/* English text shown inside the Marathi interface keeps its own faces. */
+:root:lang(mr) [lang='en'] { --serif: 'EB Garamond', Georgia, serif }
+.chips.notopics { grid-template-columns: 1fr auto }

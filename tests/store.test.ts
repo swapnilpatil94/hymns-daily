@@ -23,7 +23,7 @@ describe('sanitize (untrusted persisted data)', () => {
   })
   it('keeps valid data and clamps ranges', () => {
     const out = sanitize({ settings: { theme: 'dark', fontSize: 999, reminder: '07:30', instrument: 'piano' }, favourites: [3, 4], adsRemoved: true })
-    expect(out.settings).toEqual({ theme: 'dark', fontSize: 40, reminder: '07:30', instrument: 'piano' })
+    expect(out.settings).toEqual({ theme: 'dark', fontSize: 40, reminder: '07:30', instrument: 'piano', language: 'en' })
     expect(out.favourites).toEqual([3, 4])
     expect(out.adsRemoved).toBe(true)
   })

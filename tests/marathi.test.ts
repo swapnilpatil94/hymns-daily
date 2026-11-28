@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+import { readFileSync, readdirSync } from 'node:fs'
+import abcjs from 'abcjs'
+import records from '../src/data/hymns.mr.json'
+import drafts from '../content/marathi/drafts.json'
+import { hymns } from '../src/data/hymns'
+import { stripAbcText } from '../src/lib/abc'
+import { strings } from '../src/lib/i18n'
+import { MR_ID_OFFSET, buildMarathi, clearanceProblems, type MarathiRecord } from '../src/lib/marathi'
+import { azLetter, buildIndex, search } from '../src/lib/search'
+import { sanitize } from '../src/lib/store'
+import { devanagariNumber, displayLines, normalize } from '../src/lib/text'
+
+// Placeholder sentences written for these tests. They are not hymn text.
+const sample: MarathiRecord = {
+  n: 7, id: 'mr-sample', title: 'चाचणी शीर्षक',
+  verses: [['ही पहिली चाचणी ओळ आहे', 'ही दुसरी चाचणी ओळ आहे'], ['संत आणि सन्त हे दोन्ही शब्द']],
+  refrain: ['ही ध्रुवपदाची चाचणी ओळ'], category: 'MORNING',
+  source: { book: 'Test book', number: 12, printed: 1878 },
+  contributors: [{ name: 'Test Person', role: 'Translator', died: 1865 }],
+  englishNumber: 25, tuneChecked: false, proofreadBy: 'TP',
+}
+const problems = (over: Partial<MarathiRecord>) => clearanceProblems({ ...sample, ...over }, hymns)
+
+describe('Marathi content', () => {
+  it('every shipped record is cleared and uniquely numbered', () => {
+    const shipped = records as MarathiRecord[]
+    for (const r of shipped) expect(clearanceProblems(r, hymns), `record ${r.n}`).toEqual([])
+    expect(new Set(shipped.map((r) => r.n)).size).toBe(shipped.length)
+  })
+  it('drafts point at real tunes and categories, and cannot ship while empty', () => {
+    for (const r of drafts as MarathiRecord[]) {
+      expect(hymns.some((h) => h.n === r.englishNumber && h.category === r.category), `draft ${r.n}`).toBe(true)
+    }
+    expect(buildMarathi((drafts as MarathiRecord[]).filter((r) => !r.title), hymns)).toEqual([])
+  })
+  it('accepts a complete record', () => expect(problems({})).toEqual([]))
+  it('rejects anything not cleared', () => {
+    const who = { name: 'X', role: 'Translator' }
+    expect(problems({ contributors: [{ ...who, died: null }] })).not.toEqual([])
+    expect(problems({ contributors: [{ ...who, died: 1956 }] })).not.toEqual([])
+    expect(problems({ contributors: [] })).not.toEqual([])
+    expect(problems({ source: { ...sample.source, printed: 1931 } })).not.toEqual([])
+    expect(problems({ proofreadBy: ' ' })).not.toEqual([])
+    expect(problems({ title: 'Latin title' })).not.toEqual([])
+    expect(problems({ verses: [] })).not.toEqual([])
+    expect(buildMarathi([{ ...sample, proofreadBy: '' }], hymns)).toEqual([])
+  })
+  it('builds hymns with their own ids, kept line breaks, and audio only after a tune check', () => {
+    const [h] = buildMarathi([sample], hymns)
+    expect(h).toMatchObject({ lang: 'mr', n: MR_ID_OFFSET + 7, number: 7, abcFile: undefined })
+    expect(displayLines('mr', h.verses[0])).toHaveLength(2)
+    expect(buildMarathi([{ ...sample, tuneChecked: true }], hymns)[0].abcFile).toBe(hymns[24].abcFile)
+    expect(azLetter(h)).toBe('च')
+  })
+})
+
+describe('Devanagari search', () => {
+  const index = buildIndex(buildMarathi([sample, { ...sample, n: 8, id: 'mr-other', title: 'दुसरे शीर्षक', verses: [['वेगळा मजकूर']], refrain: [] }], hymns))
+  const found = (q: string) => search(index, q).map((h) => h.number)
+  it('finds by title and by words in the text', () => {
+    expect(found('चाचणी शीर्षक')).toEqual([7])
+    expect(found('वेगळा')).toEqual([8])
+  })
+  it('returns nothing, not everything, for a word that is absent', () => {
+    expect(found('अनुपस्थित')).toEqual([])
+    expect(found('zzzz')).toEqual([])
+  })
+  it('accepts Devanagari and ASCII numbers', () => {
+    expect(found(devanagariNumber(8))[0]).toBe(8)
+    expect(found('8')[0]).toBe(8)
+  })
+  it('folds common spelling variants', () => {
+    expect(normalize('गीतें')).toBe(normalize('गीते'))
+    expect(normalize('संत')).toBe(normalize('सन्त'))
+    expect(normalize('शीर्षक')).toBe(normalize('शिर्षक'))
+    expect(normalize('दुसरी, ओळ।')).toBe(normalize('दूसरी ओळ'))
+    expect(normalize('म्हणा')).toContain('म्ह')
+  })
+})
+
+describe('Marathi interface', () => {
+  it('translates every category', () => {
+    for (const c of new Set(hymns.map((h) => h.category))) expect(strings.mr.category(c), c).toMatch(/[ऀ-ॿ]/)
+  })
+  it('keeps a stored language choice and rejects others', () => {
+    expect(sanitize({ settings: { language: 'mr' } }).settings.language).toBe('mr')
+    expect(sanitize({ settings: { language: 'xx' } }).settings.language).toBe('en')
+  })
+  it('removes English text from every score without breaking it', () => {
+    for (const file of readdirSync('public/abc')) {
+      const out = stripAbcText(readFileSync(`public/abc/${file}`, 'utf8'))
+      expect(out, file).not.toMatch(/^(?:[wWT]:|%%(?:begintext|text|center)\b)/m)
+      expect(abcjs.parseOnly(out)[0].lines.some((l) => 'staff' in l), file).toBe(true)
+    }
+  })
+})

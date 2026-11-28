@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { hymns, verses } from '../data/hymns'
+import { libraries, verses } from '../data/hymns'
 import { hymnOfDay, verseOfDay } from '../lib/rotation'
-import { WEB_ATTRIBUTION, formatRef, verseLines } from '../lib/text'
+import { WEB_ATTRIBUTION, displayLines, formatRef } from '../lib/text'
 import { useApp } from '../state'
 import { Cross, Divider } from './Ornament'
 
@@ -41,36 +41,36 @@ function WebPromo() {
 }
 
 export function Today() {
-  const { openHymn, data } = useApp()
+  const { openHymn, data, lang, t } = useApp()
   const { hymn, verse } = useMemo(() => {
     const d = new Date()
-    return { hymn: hymnOfDay(hymns, d), verse: verseOfDay(verses, d) }
-  }, [])
+    return { hymn: hymnOfDay(libraries[lang].hymns, d), verse: verseOfDay(verses, d) }
+  }, [lang])
   const streak = data.streak.count
   return (
     <div className="screen pad">
       <header className="hero">
         <Cross />
         <h1>Hymns Daily</h1>
-        <p className="tagline">Come, and sing in the light</p>
-        <p className="muted streak" aria-live="polite">{streak > 0 ? `${streak}-day streak` : 'Welcome'}</p>
+        <p className="tagline">{t.tagline}</p>
+        <p className="muted streak" aria-live="polite">{streak > 0 ? t.streak(streak) : t.welcome}</p>
       </header>
       <WebPromo />
       <Divider />
       <section className="card hymncard">
-        <h2 className="eyebrow">Hymn of the Day</h2>
-        <h3>{hymn.title}</h3>
-        <p className="muted">{hymn.category.toLowerCase()} · No. {hymn.n}</p>
-        <p className="preview">{verseLines(hymn.verses[0]).slice(0, 2).join(' ')}</p>
+        <h2 className="eyebrow">{t.hymnOfDay}</h2>
+        <h3 lang={hymn.lang}>{hymn.title}</h3>
+        <p className="muted">{t.category(hymn.category)} · {t.numberLabel(hymn.number)}</p>
+        <p className="preview" lang={hymn.lang}>{displayLines(hymn.lang, hymn.verses[0]).slice(0, 2).join(' ')}</p>
         <div className="actions">
-          <button className="primary" onClick={() => openHymn(hymn.n, true)}>Play</button>
-          <button onClick={() => openHymn(hymn.n)}>Read</button>
+          {hymn.abcFile && <button className="primary" onClick={() => openHymn(hymn.n, true)}>{t.play}</button>}
+          <button className={hymn.abcFile ? undefined : 'primary'} onClick={() => openHymn(hymn.n)}>{t.read}</button>
         </div>
       </section>
       <section className="window">
-        <h2 className="eyebrow">Verse of the Day</h2>
-        <blockquote>{verse.text}</blockquote>
-        <p className="muted">{formatRef(verse.ref)} · {WEB_ATTRIBUTION}</p>
+        <h2 className="eyebrow">{t.verseOfDay}</h2>
+        <blockquote lang="en">{verse.text}</blockquote>
+        <p className="muted" lang="en">{formatRef(verse.ref)} · {WEB_ATTRIBUTION}</p>
       </section>
     </div>
   )

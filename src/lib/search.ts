@@ -32,14 +32,16 @@ export function search(index: SearchIndex, query: string, filters: Filters = {})
   for (const e of index.entries) {
     if (!passes(e.hymn)) continue
     let s = 0
-    if (/^\d+$/.test(q) && e.hymn.n === Number(q)) s = 100
+    if (/^\d+$/.test(q) && e.hymn.number === Number(q)) s = 100
     else if (tokens.every((t) => e.text.includes(t))) s = e.title.startsWith(q) ? 50 : e.title.includes(q) ? 40 : e.first.includes(q) ? 30 : tokens.every((t) => e.title.includes(t)) ? 20 : 10
     if (s) scored.push({ h: e.hymn, s })
   }
   return scored.sort((a, b) => b.s - a.s || a.h.n - b.h.n).map((x) => x.h)
 }
 
+/** Index letter of a title: A-Z (or #) for English, the first letter as printed for Marathi. */
 export const azLetter = (h: Hymn): string => {
+  if (h.lang === 'mr') return h.title.normalize('NFC').match(/\p{L}/u)?.[0] ?? '#'
   const c = normalize(h.title)[0]?.toUpperCase() ?? '#'
   return /[A-Z]/.test(c) ? c : '#'
 }

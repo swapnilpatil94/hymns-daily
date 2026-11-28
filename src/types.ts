@@ -1,5 +1,11 @@
+export type Language = 'en' | 'mr'
+
 export interface Hymn {
+  lang: Language
+  /** Unique id across languages (stored in favourites and recents). */
   n: number
+  /** Number shown to the user, counted within its language. */
+  number: number
   id: string
   tune: string
   title: string
@@ -12,7 +18,10 @@ export interface Hymn {
   meter: string
   verses: string[]
   refrain: string
-  abcFile: string
+  /** Missing when the hymn is text only. */
+  abcFile?: string
+  /** Marathi only: where the text was typed from and who wrote it. */
+  source?: string
 }
 
 export interface Verse {
@@ -28,6 +37,7 @@ export interface Settings {
   fontSize: number
   reminder: string | null // "HH:MM" local time, null = off
   instrument: Instrument
+  language: Language
 }
 
 export interface AdState {

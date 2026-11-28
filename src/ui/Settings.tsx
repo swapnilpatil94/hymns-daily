@@ -5,58 +5,74 @@ import { PRIVACY_POLICY_URL, STORE_URL } from '../lib/ids'
 import { setDailyReminder } from '../lib/reminder'
 import { WEB_ATTRIBUTION } from '../lib/text'
 import { useApp } from '../state'
-import type { Instrument, ThemePref } from '../types'
+import { languages } from '../data/hymns'
+import { strings } from '../lib/i18n'
+import type { Instrument, Language, ThemePref } from '../types'
 
 export function Settings() {
-  const { data, setSettings } = useApp()
+  const { data, setSettings, lang, t } = useApp()
   const { theme, fontSize, reminder, instrument } = data.settings
   const [msg, setMsg] = useState('')
   const [about, setAbout] = useState(false)
 
-  const changeReminder = async (time: string | null) => {
-    const ok = await setDailyReminder(time)
-    if (ok) { setSettings({ reminder: time }); setMsg(time ? `Daily reminder set for ${time}.` : 'Reminder off.') }
-    else setMsg('Notification permission was not granted.')
+  const changeReminder = async (time: string | null, s = t) => {
+    const ok = await setDailyReminder(time, s.hymnOfDay, s.reminderBody)
+    if (ok) { setSettings({ reminder: time }); setMsg(time ? s.reminderSet(time) : s.reminderOff) }
+    else setMsg(s.noPermission)
+  }
+
+  const changeLanguage = (language: Language) => {
+    setSettings({ language })
+    setMsg('')
+    if (reminder !== null) void changeReminder(reminder, strings[language]) // reschedule so the notification text follows
   }
 
   return (
     <div className="screen pad settings">
-      <h1>Settings</h1>
-      <label>Theme
+      <h1>{t.settings}</h1>
+      {languages.length > 1 && (
+        <label>{t.language} {lang === 'en' ? '/ भाषा' : '/ Language'}
+          <select value={lang} onChange={(e) => changeLanguage(e.target.value as Language)}>
+            <option value="en" lang="en">English</option><option value="mr" lang="mr">मराठी</option>
+          </select>
+        </label>
+      )}
+      <label>{t.theme}
         <select value={theme} onChange={(e) => setSettings({ theme: e.target.value as ThemePref })}>
-          <option value="system">System</option><option value="light">Parchment (day)</option><option value="dark">Candlelight (night)</option>
+          <option value="system">{t.themeSystem}</option><option value="light">{t.themeLight}</option><option value="dark">{t.themeDark}</option>
         </select>
       </label>
-      <label>Instrument
+      <label>{t.instrument}
         <select value={instrument} onChange={(e) => setSettings({ instrument: e.target.value as Instrument })}>
-          <option value="organ">Church organ</option><option value="piano">Piano</option>
+          <option value="organ">{t.organ}</option><option value="piano">{t.piano}</option>
         </select>
       </label>
-      <label>Text size ({fontSize}px)
+      <label>{t.textSizePx(fontSize)}
         <input type="range" min={16} max={36} value={fontSize} onChange={(e) => setSettings({ fontSize: +e.target.value })} />
       </label>
-      <p className="sample" style={{ fontSize }}>Amazing grace, how sweet the sound</p>
+      <p className="sample" style={{ fontSize }}>{t.sample}</p>
       <label className="inline">
         <input type="checkbox" checked={reminder !== null} onChange={(e) => void changeReminder(e.target.checked ? reminder ?? '08:00' : null)} />
-        Daily reminder
+        {t.dailyReminder}
       </label>
-      {reminder !== null && <label>Reminder time<input type="time" value={reminder} onChange={(e) => e.target.value && void changeReminder(e.target.value)} /></label>}
+      {reminder !== null && <label>{t.reminderTime}<input type="time" value={reminder} onChange={(e) => e.target.value && void changeReminder(e.target.value)} /></label>}
 
-      <h2>Ads and purchases</h2>
-      {data.adsRemoved ? <p>Thank you! Ads are removed.</p> : (
-        <button className="primary" onClick={() => void buyRemoveAds().then((m) => m && setMsg(m))}>Remove ads{priceOfRemoveAds() ? ` (${priceOfRemoveAds()})` : ''}</button>
+      <h2>{t.adsHeading}</h2>
+      {data.adsRemoved ? <p>{t.adsRemoved}</p> : (
+        <button className="primary" onClick={() => void buyRemoveAds().then((m) => m && setMsg(m))}>{t.removeAds}{priceOfRemoveAds() ? ` (${priceOfRemoveAds()})` : ''}</button>
       )}
-      <button onClick={() => void restorePurchases().then(setMsg)}>Restore purchase</button>
-      <button onClick={() => void openPrivacyOptions().catch(() => setMsg('Privacy options are available in the Android app.'))}>Privacy options</button>
+      <button onClick={() => void restorePurchases().then(setMsg)}>{t.restore}</button>
+      <button onClick={() => void openPrivacyOptions().catch(() => setMsg(t.privacyAndroidOnly))}>{t.privacyOptions}</button>
 
-      <h2>About</h2>
-      <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">Privacy policy</a>
-      <button onClick={() => window.open(STORE_URL, '_blank', 'noopener,noreferrer')}>Rate app</button>
-      <button onClick={() => setAbout(!about)}>{about ? 'Hide about' : 'About'}</button>
+      <h2>{t.about}</h2>
+      <a href={PRIVACY_POLICY_URL} target="_blank" rel="noreferrer">{t.privacyPolicy}</a>
+      <button onClick={() => window.open(STORE_URL, '_blank', 'noopener,noreferrer')}>{t.rate}</button>
+      <button onClick={() => setAbout(!about)}>{about ? t.hideAbout : t.about}</button>
       {about && (
-        <div className="card">
+        <div className="card" lang="en">
           <p>Hymns Daily: Hymn Book Offline</p>
-          <p>Hymn texts and music: Open Hymnal Project (public domain)</p>
+          <p>{languages.includes('mr') ? 'English hymn texts and all music' : 'Hymn texts and music'}: Open Hymnal Project (public domain)</p>
+          {languages.includes('mr') && <p>Marathi hymn texts: public-domain printed hymnals, named under each hymn.</p>}
           <p>Scripture: World English Bible. {WEB_ATTRIBUTION}</p>
           <p>Instrument samples: FluidR3_GM soundfont by Frank Wen, via midi-js-soundfonts. Licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0).</p>
           <p>Fonts: Cinzel, Cormorant Garamond and EB Garamond, licensed SIL OFL 1.1.</p>

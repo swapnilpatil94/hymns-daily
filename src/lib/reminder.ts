@@ -4,7 +4,7 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 const ID = 1
 
 /** Schedule (or cancel with null) the daily reminder. Permission is requested only when the user enables it. */
-export async function setDailyReminder(time: string | null): Promise<boolean> {
+export async function setDailyReminder(time: string | null, title: string, body: string): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return time !== null
   await LocalNotifications.cancel({ notifications: [{ id: ID }] })
   if (!time) return true
@@ -14,7 +14,7 @@ export async function setDailyReminder(time: string | null): Promise<boolean> {
   const [hour, minute] = time.split(':').map(Number)
   await LocalNotifications.schedule({
     notifications: [{
-      id: ID, title: 'Hymn of the Day', body: 'Your hymn for today is ready.',
+      id: ID, title, body,
       schedule: { on: { hour, minute }, allowWhileIdle: true }, isExactNotification: false,
     }],
   })

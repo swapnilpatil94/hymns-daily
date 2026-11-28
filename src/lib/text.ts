@@ -1,3 +1,5 @@
+import type { Language } from '../types'
+
 const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' }
 
 export const decodeEntities = (s: string): string => s.replace(/&(?:amp|lt|gt|quot|nbsp|#39);/g, (m) => ENTITIES[m] ?? m)
@@ -39,13 +41,31 @@ export function formatRef(ref: string): string {
 
 export const WEB_ATTRIBUTION = 'World English Bible (Public Domain)'
 
-/** Lowercase, strip diacritics and punctuation, collapse whitespace. */
+/** Display lines of a verse or refrain. Marathi records keep the printed line breaks; English lines are inferred. */
+export const displayLines = (lang: Language, text: string): string[] =>
+  lang === 'en' ? verseLines(text) : text.split('\n').filter(Boolean)
+
+/** ASCII digits to Devanagari digits: 12 -> १२. */
+export const devanagariNumber = (n: number): string => String(n).replace(/\d/g, (d) => String.fromCharCode(0x966 + Number(d)))
+
+/** Fold spellings that Marathi readers treat as the same word, so either one finds the hymn. Input must be NFD. */
+function foldDevanagari(s: string): string {
+  return s
+    .replace(/[़‌‍]/g, '') // nukta and zero-width (non-)joiners
+    .replace(/ी/g, 'ि').replace(/ू/g, 'ु') // long and short i / u vowel signs
+    .replace(/ई/g, 'इ').replace(/ऊ/g, 'उ') // long and short independent I / U
+    .replace(/ँ/g, 'ं') // chandrabindu -> anusvara
+    // A nasal conjunct before a consonant of its own row is also written as anusvara (संत / सन्त).
+    .replace(/(?:ङ्(?=[क-घ])|ञ्(?=[च-झ])|ण्(?=[ट-ढ])|न्(?=[त-ध])|म्(?=[प-भ]))/g, 'ं')
+    .replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x966))
+}
+
+/** Lowercase, strip Latin diacritics and punctuation, fold Devanagari spelling variants, collapse whitespace. */
 export function normalize(s: string): string {
-  return decodeEntities(s)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+  return foldDevanagari(decodeEntities(s).normalize('NFD').replace(/[̀-ͯ]/g, ''))
     .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}\s]/gu, ' ')
+    .replace(/ं(?!\S)/g, '') // old spelling puts an anusvara on many word endings
     .replace(/\s+/g, ' ')
     .trim()
 }

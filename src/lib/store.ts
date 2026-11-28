@@ -12,7 +12,7 @@ export interface Persisted {
 }
 
 export const defaults: Persisted = {
-  settings: { theme: 'system', fontSize: 20, reminder: null, instrument: 'organ' },
+  settings: { theme: 'system', fontSize: 20, reminder: null, instrument: 'organ', language: 'en' },
   favourites: [],
   recents: [],
   streak: { last: '', count: 0 },
@@ -42,6 +42,7 @@ export function sanitize(raw: unknown): Persisted {
       theme: oneOf(s.theme, ['system', 'light', 'dark'] as const, d.settings.theme),
       fontSize: num(s.fontSize, d.settings.fontSize, 14, 40),
       instrument: oneOf(s.instrument, ['organ', 'piano'] as const, d.settings.instrument),
+      language: oneOf(s.language, ['en', 'mr'] as const, d.settings.language),
       reminder: typeof s.reminder === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.reminder) ? s.reminder : null,
     },
     favourites: ids(raw.favourites),

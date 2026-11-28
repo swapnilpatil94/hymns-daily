@@ -1,8 +1,10 @@
 import raw from './hymns.json'
+import rawMarathi from './hymns.mr.json'
 import versesRaw from './verses_web.json'
-import type { Hymn, Verse } from '../types'
+import type { Hymn, Language, Verse } from '../types'
 import { decodeEntities, formatVerse } from '../lib/text'
-import { buildIndex } from '../lib/search'
+import { buildIndex, type SearchIndex } from '../lib/search'
+import { buildMarathi, type MarathiRecord } from '../lib/marathi'
 
 interface RawHymn {
   n: number; id: string; file: string; abc_file: string; title: string; credit: string; author: string; composer: string
@@ -15,20 +17,43 @@ const tuneName = (r: RawHymn): string => {
   return t.replace(/_/g, ' ')
 }
 
+/** The English hymnal. */
 export const hymns: Hymn[] = (raw as RawHymn[])
-  .map((r) => ({
-    n: r.n, id: r.id, tune: tuneName(r), title: decodeEntities(r.title), credit: decodeEntities(r.credit),
+  .map((r): Hymn => ({
+    lang: 'en', n: r.n, number: r.n, id: r.id, tune: tuneName(r), title: decodeEntities(r.title), credit: decodeEntities(r.credit),
     author: decodeEntities(r.author), composer: decodeEntities(r.composer), category: r.category,
     topics: r.topics.map(decodeEntities), scripture: r.scripture, meter: r.meter,
     verses: r.verses.map(formatVerse), refrain: formatVerse(r.refrain), abcFile: r.abc_file,
   }))
   .sort((a, b) => a.n - b.n)
 
+export interface Library {
+  hymns: Hymn[]
+  searchIndex: SearchIndex
+  categories: string[]
+  topics: string[]
+}
+
+const library = (list: Hymn[]): Library => ({
+  hymns: list,
+  searchIndex: buildIndex(list),
+  categories: [...new Set(list.map((h) => h.category))].sort(),
+  topics: [...new Set(list.flatMap((h) => h.topics))].sort(),
+})
+
+export const libraries: Record<Language, Library> = {
+  en: library(hymns),
+  mr: library(buildMarathi(rawMarathi as MarathiRecord[], hymns)),
+}
+
+/** Languages that have at least one cleared hymn. The language switch is shown only when there is more than one. */
+export const languages: Language[] = (['en', 'mr'] as const).filter((l) => libraries[l].hymns.length > 0)
+
 export const verses: Verse[] = versesRaw as Verse[]
-export const searchIndex = buildIndex(hymns)
-export const categories = [...new Set(hymns.map((h) => h.category))].sort()
-export const topics = [...new Set(hymns.flatMap((h) => h.topics))].sort()
-export const hymnByNumber = (n: number): Hymn | undefined => hymns.find((h) => h.n === n)
+export const { searchIndex, categories, topics } = libraries.en
+
+const byId = new Map([...libraries.en.hymns, ...libraries.mr.hymns].map((h) => [h.n, h]))
+export const hymnByNumber = (n: number): Hymn | undefined => byId.get(n)
 /** Other settings of the same hymn text with a different tune. */
-export const alternatives = (h: Hymn): Hymn[] => hymns.filter((x) => x.id === h.id && x.n !== h.n)
-export const duplicateIds = new Set(hymns.filter((h) => alternatives(h).length).map((h) => h.id))
+export const alternatives = (h: Hymn): Hymn[] => libraries[h.lang].hymns.filter((x) => x.id === h.id && x.n !== h.n)
+export const duplicateIds = new Set([...byId.values()].filter((h) => alternatives(h).length).map((h) => h.id))

@@ -4,7 +4,9 @@ import { canShowInterstitial, registerOpen, registerShown } from './lib/adRules'
 import { nextStreak } from './lib/rotation'
 import { initAds, showInterstitial } from './lib/ads'
 import { initBilling } from './lib/billing'
-import type { Settings } from './types'
+import { strings, type Strings } from './lib/i18n'
+import { languages } from './data/hymns'
+import type { Language, Settings } from './types'
 
 interface Ctx {
   data: Persisted
@@ -14,6 +16,9 @@ interface Ctx {
   setAdsRemoved(v: boolean): void
   audioPlaying: React.RefObject<boolean>
   adsEnabled: boolean
+  /** The chosen language, or English while it has no hymns. */
+  lang: Language
+  t: Strings
 }
 
 const AppCtx = createContext<Ctx | null>(null)
@@ -55,7 +60,11 @@ export function AppProvider({ initial, onNavigate, children }: { initial: Persis
     if (show) void showInterstitial().then((shown) => shown && update((x) => ({ ...x, ads: registerShown(x.ads, Date.now()) })))
   }, [update, onNavigate])
 
+  const lang: Language = languages.includes(data.settings.language) ? data.settings.language : 'en'
+
   const value = useMemo<Ctx>(() => ({
+    lang,
+    t: strings[lang],
     data,
     setSettings: (p) => update((d) => ({ ...d, settings: { ...d.settings, ...p } })),
     toggleFavourite: (n) => update((d) => ({ ...d, favourites: d.favourites.includes(n) ? d.favourites.filter((f) => f !== n) : [n, ...d.favourites] })),
@@ -63,7 +72,7 @@ export function AppProvider({ initial, onNavigate, children }: { initial: Persis
     setAdsRemoved: (v) => update((d) => ({ ...d, adsRemoved: v })),
     audioPlaying,
     adsEnabled: consented && !data.adsRemoved && Date.now() >= data.ads.adFreeUntil,
-  }), [data, update, openHymn, consented])
+  }), [data, update, openHymn, consented, lang])
 
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>
 }

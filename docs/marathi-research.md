@@ -2,6 +2,8 @@
 
 Research date: 27 Nov 2026. Desk research only: no app code changed, no hymn text added. This is not legal advice.
 
+> **Update, 28 Nov 2026:** the app support listed under "What the app would need" has since been built (font bundling, Marathi Verse of the Day, romanised search and store listing excluded). No Marathi hymn text is in the app yet; see `content/marathi/README.md`. The recommendation and open questions below still apply to releasing content.
+
 ## Recommendation: not yet
 
 Do not put Marathi in the next release. A legally clean source exists, but nobody has checked that testers want it.

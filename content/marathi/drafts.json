@@ -1,0 +1,370 @@
+[
+  {
+    "n": 1,
+    "id": "mr-65",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "ADVENT",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 65,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 72,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 2,
+    "id": "mr-76",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "GOOD THURSDAY",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 76,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 65,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 3,
+    "id": "mr-92",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "EASTER",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 92,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 41,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 4,
+    "id": "mr-92",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "EASTER",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 92,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 42,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 5,
+    "id": "mr-129",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "REDEEMER",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 129,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 8,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 6,
+    "id": "mr-137",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "CONSECRATION",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 137,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 139,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 7,
+    "id": "mr-149",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "CONSECRATION",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 149,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 45,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 8,
+    "id": "mr-164",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "PENTECOST",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 164,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 80,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 9,
+    "id": "mr-351",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "HEAVEN",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 351,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 96,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 10,
+    "id": "mr-355",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "TRUST",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 355,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 85,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 11,
+    "id": "mr-385",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "COMMUNION OF SAINTS",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 385,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 34,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 12,
+    "id": "mr-391",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "CROSS AND COMFORT",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 391,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 144,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 13,
+    "id": "mr-423",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "MORNING",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 423,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 25,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 14,
+    "id": "mr-427",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "EVENING",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 427,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 10,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 15,
+    "id": "mr-504",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "HEAVEN",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 504,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 64,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  },
+  {
+    "n": 16,
+    "id": "mr-536",
+    "title": "",
+    "verses": [],
+    "refrain": [],
+    "category": "ADVENT",
+    "source": {
+      "book": "Sacred Songs (Marathi), 6th edition, Bombay, 1878",
+      "number": 536,
+      "printed": 1878
+    },
+    "contributors": [
+      {
+        "name": "Henry Ballantine",
+        "role": "Translator",
+        "died": 1865
+      }
+    ],
+    "englishNumber": 124,
+    "tuneChecked": false,
+    "proofreadBy": ""
+  }
+]
