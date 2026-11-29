@@ -4,7 +4,7 @@ import abcjs from 'abcjs'
 import records from '../src/data/hymns.mr.json'
 import drafts from '../content/marathi/drafts.json'
 import { hymns, marathiVerses, verses } from '../src/data/hymns'
-import { stripAbcText } from '../src/lib/abc'
+import { stripAbcCredits, stripAbcText } from '../src/lib/abc'
 import { strings } from '../src/lib/i18n'
 import { MR_ID_OFFSET, buildMarathi, clearanceProblems, type MarathiRecord } from '../src/lib/marathi'
 import { azLetter, buildIndex, search } from '../src/lib/search'
@@ -137,5 +137,15 @@ describe('Marathi verse of the day', () => {
       expect(v.text, v.ref).toMatch(/[\u0900-\u097f]/)
       expect(v.text, v.ref).not.toMatch(/[\\|A-Za-z]/)
     })
+  })
+})
+
+describe('sheet music header', () => {
+  it('drops composer and source lines from every score and keeps it playable', () => {
+    for (const file of readdirSync('public/abc')) {
+      const out = stripAbcCredits(readFileSync(`public/abc/${file}`, 'utf8'))
+      expect(out, file).not.toMatch(/^[CS]:/m)
+      expect(abcjs.parseOnly(out)[0].lines.some((l) => 'staff' in l), file).toBe(true)
+    }
   })
 })

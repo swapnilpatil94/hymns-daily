@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { openPrivacyOptions } from '../lib/ads'
-import { buyRemoveAds, priceOfRemoveAds, restorePurchases } from '../lib/billing'
+import { buyRemoveAds, priceOfRemoveAds, restorePurchases, type BillingNotice } from '../lib/billing'
 import { PRIVACY_POLICY_URL, STORE_URL } from '../lib/ids'
 import { setDailyReminder } from '../lib/reminder'
 import { WEB_ATTRIBUTION } from '../lib/text'
@@ -20,6 +20,8 @@ export function Settings() {
     if (ok) { setSettings({ reminder: time }); setMsg(time ? s.reminderSet(time) : s.reminderOff) }
     else setMsg(s.noPermission)
   }
+
+  const showBilling = (notice: BillingNotice) => setMsg(notice ? t[notice] : '')
 
   const changeLanguage = (language: Language) => {
     setSettings({ language })
@@ -57,9 +59,9 @@ export function Settings() {
 
       <h2>{t.adsHeading}</h2>
       {data.adsRemoved ? <p>{t.adsRemoved}</p> : (
-        <button className="primary" onClick={() => void buyRemoveAds().then((m) => m && setMsg(m))}>{t.removeAds}{priceOfRemoveAds() ? ` (${priceOfRemoveAds()})` : ''}</button>
+        <button className="primary" onClick={() => void buyRemoveAds().then(showBilling)}>{t.removeAds}{priceOfRemoveAds() ? ` (${priceOfRemoveAds()})` : ''}</button>
       )}
-      <button onClick={() => void restorePurchases().then(setMsg)}>{t.restore}</button>
+      <button onClick={() => void restorePurchases().then(showBilling)}>{t.restore}</button>
       <button onClick={() => void openPrivacyOptions().catch(() => setMsg(t.privacyAndroidOnly))}>{t.privacyOptions}</button>
 
       <h2>{t.about}</h2>

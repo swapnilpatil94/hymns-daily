@@ -3,6 +3,7 @@ import { Capacitor } from '@capacitor/core'
 import { libraryFor, marathiVerses, verses } from '../data/hymns'
 import { hymnOfDay, verseOfDay } from '../lib/rotation'
 import { IRV_ATTRIBUTION, WEB_ATTRIBUTION, displayLines, formatRef } from '../lib/text'
+import { STORE_URL } from '../lib/ids'
 import { useApp } from '../state'
 import { Cross, Divider } from './Ornament'
 
@@ -35,7 +36,7 @@ function WebPromo() {
         </button>
       )}
       {err && <p className="muted" role="alert">The video could not load. Please try again.</p>}
-      <p className="muted">Android app coming soon to Google Play. This site works offline too: add it to your home screen.</p>
+      <p className="muted"><a href={STORE_URL} target="_blank" rel="noreferrer">Get the Android app on Google Play</a>. This site works offline too: add it to your home screen.</p>
     </section>
   )
 }

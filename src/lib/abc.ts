@@ -4,3 +4,9 @@ export function stripAbcText(abc: string): string {
     .replace(/^%%begintext[\s\S]*?^%%endtext.*(?:\r?\n|$)/gm, '')
     .replace(/^(?:[wWT]:|%%(?:text|center)\b).*(?:\r?\n|$)/gm, '')
 }
+
+/** Remove composer, source and subtitle header lines (all but the first title): they are wider than a phone screen, and the credits are shown under the hymn. */
+export function stripAbcCredits(abc: string): string {
+  let titles = 0
+  return abc.replace(/^[CST]:.*(?:\r?\n|$)/gm, (line) => (line.startsWith('T:') && ++titles === 1 ? line : ''))
+}

@@ -24,20 +24,22 @@ export async function initBilling(onOwned: (owned: boolean) => void): Promise<vo
   check()
 }
 
-export async function buyRemoveAds(): Promise<string> {
+/** A message key for Settings to show in the chosen language; '' means say nothing. */
+export type BillingNotice = '' | 'androidOnly' | 'notAvailable' | 'restored' | 'purchaseFailed'
+
+export async function buyRemoveAds(): Promise<BillingNotice> {
   const cdv = window.CdvPurchase
-  if (!cdv) return 'Purchases are available in the Android app.'
+  if (!cdv) return 'androidOnly'
   const offer = cdv.store.get(REMOVE_ADS_PRODUCT_ID)?.getOffer()
-  if (!offer) return 'Product not available yet. Try again later.'
+  if (!offer) return 'notAvailable'
   const err = await offer.order()
-  return err ? err.message : ''
+  return !err || err.code === cdv.ErrorCode.PAYMENT_CANCELLED ? '' : 'purchaseFailed'
 }
 
-export async function restorePurchases(): Promise<string> {
+export async function restorePurchases(): Promise<BillingNotice> {
   const cdv = window.CdvPurchase
-  if (!cdv) return 'Purchases are available in the Android app.'
-  const err = await cdv.store.restorePurchases()
-  return err ? err.message : 'Purchases restored.'
+  if (!cdv) return 'androidOnly'
+  return (await cdv.store.restorePurchases()) ? 'purchaseFailed' : 'restored'
 }
 
 export const priceOfRemoveAds = (): string | undefined => window.CdvPurchase?.store.get(REMOVE_ADS_PRODUCT_ID)?.getOffer()?.pricingPhases[0]?.price

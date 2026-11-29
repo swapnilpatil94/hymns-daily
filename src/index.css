@@ -95,7 +95,7 @@ h3 { font-family: var(--head); font-weight: 600; font-size: 1.55rem; line-height
 blockquote { margin: 0 0 10px; font-size: 1.28rem; line-height: 1.5; font-style: italic }
 
 /* Hymn list */
-.list { display: flex; flex-direction: column; overflow: hidden }
+.list { display: flex; flex-direction: column; overflow: hidden; padding-bottom: var(--banner-h) } /* keep rows clear of the ad banner */
 .filters { padding: 8px 18px 0 }
 .chips { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; margin-top: 4px; align-items: center }
 .chips button { padding: 8px 14px; font-family: var(--display); font-size: .7rem; letter-spacing: .1em }

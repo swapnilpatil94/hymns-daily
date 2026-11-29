@@ -3,17 +3,15 @@ import abcjs from 'abcjs'
 import { alternatives, hymnByNumber } from '../data/hymns'
 import { abcUrl, createPlayer, unlockAudio, type Player } from '../lib/audio'
 import { devanagariNumber, displayLines } from '../lib/text'
-import { stripAbcText } from '../lib/abc'
+import { stripAbcCredits, stripAbcText } from '../lib/abc'
+import { shareText } from '../lib/share'
 import { Divider, PauseIcon, PlayIcon, roman } from './Ornament'
 import { STORE_URL } from '../lib/ids'
 import { useApp } from '../state'
 import type { Hymn } from '../types'
 
-async function share(h: Hymn): Promise<void> {
-  const text = `${h.title}\n\n${displayLines(h.lang, h.verses[0]).join('\n')}\n\nHymns Daily: ${STORE_URL}`
-  if (navigator.share) await navigator.share({ title: h.title, text }).catch(() => {})
-  else await navigator.clipboard?.writeText(text)
-}
+const share = (h: Hymn) =>
+  shareText(h.title, `${h.title}\n\n${displayLines(h.lang, h.verses[0]).join('\n')}\n\nHymns Daily: ${STORE_URL}`)
 
 export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boolean; onBack(): void }) {
   const { data, setSettings, toggleFavourite, openHymn, audioPlaying, t } = useApp()
@@ -22,6 +20,7 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
   const [playing, setPlaying] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [tempo, setTempo] = useState(100)
   const [transpose, setTranspose] = useState(0)
   const [showMusic, setShowMusic] = useState(false)
@@ -73,7 +72,7 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
   useEffect(() => {
     if (!showMusic || !hymn?.abcFile || !sheetRef.current) return
     let cancelled = false
-    void loadAbc(hymn.abcFile).then((abc) => { if (!cancelled && sheetRef.current) abcjs.renderAbc(sheetRef.current, hymn.lang === 'en' ? abc : stripAbcText(abc), { responsive: 'resize', add_classes: true }) })
+    void loadAbc(hymn.abcFile).then((abc) => { if (!cancelled && sheetRef.current) { const score = stripAbcCredits(abc); abcjs.renderAbc(sheetRef.current, hymn.lang === 'en' ? score : stripAbcText(score), { responsive: 'resize', add_classes: true }) } })
     return () => { cancelled = true }
   }, [showMusic, hymn, loadAbc])
 
@@ -87,9 +86,10 @@ export function HymnDetail({ n, autoplay, onBack }: { n: number; autoplay: boole
         <button aria-label={t.back} onClick={onBack}>←</button>
         <span className="bartitle">{t.numberLabel(hymn.number)}</span>
         <button aria-label={fav ? t.removeFavourite : t.addFavourite} aria-pressed={fav} className={fav ? 'heart on' : 'heart'} onClick={() => toggleFavourite(n)}>{fav ? '♥' : '♡'}</button>
-        <button aria-label={t.share} onClick={() => void share(hymn)}>{t.share}</button>
+        <button aria-label={t.share} onClick={() => void share(hymn).then((r) => setNotice(r === 'copied' ? t.copied : r === 'failed' ? t.shareFailed : ''))}>{t.share}</button>
       </header>
       <div className="scroll pad">
+        {notice && <p role="status" className="muted">{notice}</p>}
         <h1 lang={hymn.lang}>{hymn.title}</h1>
         <Divider />
         {alts.length > 0 && (
