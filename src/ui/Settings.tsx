@@ -74,7 +74,7 @@ export function Settings() {
           <p>{libraries.mr.hymns.length > 0 ? 'English hymn texts and all music' : 'Hymn texts and music'}: Open Hymnal Project (public domain)</p>
           {libraries.mr.hymns.length > 0 && <p>Marathi hymn texts: public-domain printed hymnals, named under each hymn.</p>}
           <p>Scripture: World English Bible. {WEB_ATTRIBUTION}</p>
-          <p>Marathi scripture: Indian Revised Version (IRV) Marathi, copyright © 2017, 2019 Bridge Connectivity Solutions, from eBible.org. Licensed CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Selected verses; footnotes and formatting removed.</p>
+          <p>Marathi scripture: Indian Revised Version (IRV) Marathi, copyright © 2017, 2019 Bridge Connectivity Solutions, from eBible.org. Licensed CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Daily verses and the Psalms; footnotes, added headings and formatting removed.</p>
           <p>Instrument samples: FluidR3_GM soundfont by Frank Wen, via midi-js-soundfonts. Licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0).</p>
           <p>Fonts: Cinzel, Cormorant Garamond and EB Garamond, licensed SIL OFL 1.1.</p>
           <p>Works fully offline. No account, no analytics.</p>

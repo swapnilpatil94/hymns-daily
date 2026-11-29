@@ -8,17 +8,20 @@ import { HymnDetail } from './ui/HymnDetail'
 import { Favourites } from './ui/Favourites'
 import { Settings } from './ui/Settings'
 import { icons } from './ui/Ornament'
+import { PsalmList, PsalmReader } from './ui/Psalms'
 
 type Tab = 'today' | 'hymns' | 'favs' | 'settings'
 const TABS: Tab[] = ['today', 'hymns', 'favs', 'settings']
 const TAB_BAR_DP = 64
 
-interface Route { tab: Tab; hymn: number | null; autoplay: boolean }
+/** `psalms` remembers which half of the Hymns tab is showing; `psalm` is the one being read. */
+interface Route { tab: Tab; hymn: number | null; autoplay: boolean; psalms: boolean; psalm: number | null }
 
-function Shell({ route, setRoute }: { route: Route; setRoute(r: Route): void }) {
+function Shell({ route, setRoute, openPsalm }: { route: Route; setRoute(r: Route): void; openPsalm(n: number): void }) {
   const { data, adsEnabled, lang, t } = useApp()
   const { theme } = data.settings
-  const inDetail = route.hymn !== null
+  const psalm = lang === 'mr' ? route.psalm : null // the Psalms are Marathi only
+  const inDetail = route.hymn !== null || psalm !== null
   const bannerScreen = inDetail || route.tab === 'hymns'
 
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
@@ -36,17 +39,30 @@ function Shell({ route, setRoute }: { route: Route; setRoute(r: Route): void }) 
   return (
     <div className="app">
       <main className="main">
-        {inDetail ? (
-          <HymnDetail key={route.hymn} n={route.hymn!} autoplay={route.autoplay} onBack={() => history.back()} />
+        {route.hymn !== null ? (
+          <HymnDetail key={route.hymn} n={route.hymn} autoplay={route.autoplay} onBack={() => history.back()} />
+        ) : psalm !== null ? (
+          <PsalmReader key={psalm} n={psalm} onBack={() => history.back()} onGo={(n) => setRoute({ ...route, psalm: n })} />
         ) : route.tab === 'today' ? <Today />
-        : route.tab === 'hymns' ? <HymnList />
+        : route.tab === 'hymns' ? (
+          <>
+            {lang === 'mr' && (
+              <div className="segments" role="group">
+                {[false, true].map((on) => (
+                  <button key={String(on)} className={route.psalms === on ? 'primary' : undefined} aria-pressed={route.psalms === on} onClick={() => setRoute({ ...route, psalms: on })}>{on ? t.psalmsSection : t.tabs.hymns}</button>
+                ))}
+              </div>
+            )}
+            {lang === 'mr' && route.psalms ? <PsalmList onOpen={openPsalm} /> : <HymnList />}
+          </>
+        )
         : route.tab === 'favs' ? <Favourites />
         : <Settings />}
       </main>
       {!inDetail && (
         <nav className="tabs" aria-label={t.mainNav}>
           {TABS.map((id) => (
-            <button key={id} aria-current={route.tab === id} onClick={() => setRoute({ tab: id, hymn: null, autoplay: false })}>{icons[id]}<span>{t.tabs[id]}</span></button>
+            <button key={id} aria-current={route.tab === id} onClick={() => setRoute({ ...route, tab: id, hymn: null, autoplay: false, psalm: null })}>{icons[id]}<span>{t.tabs[id]}</span></button>
           ))}
         </nav>
       )}
@@ -56,25 +72,29 @@ function Shell({ route, setRoute }: { route: Route; setRoute(r: Route): void }) 
 
 export default function App() {
   const [initial, setInitial] = useState<Persisted | null>(null)
-  const [route, setRoute] = useState<Route>({ tab: 'today', hymn: null, autoplay: false })
+  const [route, setRoute] = useState<Route>({ tab: 'today', hymn: null, autoplay: false, psalms: false, psalm: null })
 
   useEffect(() => { void loadStore().then(setInitial) }, [])
   // Android hardware back / browser back leaves the hymn detail.
   useEffect(() => {
-    const onPop = () => setRoute((r) => ({ ...r, hymn: null, autoplay: false }))
+    const onPop = () => setRoute((r) => ({ ...r, hymn: null, autoplay: false, psalm: null }))
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
 
   const navigate = useCallback((n: number, autoplay: boolean) => {
     history.pushState({ hymn: n }, '')
-    setRoute((r) => ({ tab: r.tab, hymn: n, autoplay }))
+    setRoute((r) => ({ ...r, hymn: n, autoplay, psalm: null }))
+  }, [])
+  const openPsalm = useCallback((n: number) => {
+    history.pushState({ psalm: n }, '')
+    setRoute((r) => ({ ...r, psalm: n }))
   }, [])
 
   if (!initial) return null
   return (
     <AppProvider initial={initial} onNavigate={navigate}>
-      <Shell route={route} setRoute={setRoute} />
+      <Shell route={route} setRoute={setRoute} openPsalm={openPsalm} />
     </AppProvider>
   )
 }
