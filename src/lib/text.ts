@@ -40,6 +40,7 @@ export function formatRef(ref: string): string {
 }
 
 export const WEB_ATTRIBUTION = 'World English Bible (Public Domain)'
+export const IRV_ATTRIBUTION = 'इंडियन रीवाइज्ड वर्जन (IRV) - मराठी © 2017, 2019 Bridge Connectivity Solutions · CC BY-SA 4.0'
 
 /** Display lines of a verse or refrain. Marathi records keep the printed line breaks; English lines are inferred. */
 export const displayLines = (lang: Language, text: string): string[] =>

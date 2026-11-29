@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { libraryFor, verses } from '../data/hymns'
+import { libraryFor, marathiVerses, verses } from '../data/hymns'
 import { hymnOfDay, verseOfDay } from '../lib/rotation'
-import { WEB_ATTRIBUTION, displayLines, formatRef } from '../lib/text'
+import { IRV_ATTRIBUTION, WEB_ATTRIBUTION, displayLines, formatRef } from '../lib/text'
 import { useApp } from '../state'
 import { Cross, Divider } from './Ornament'
 
@@ -44,7 +44,7 @@ export function Today() {
   const { openHymn, data, lang, t } = useApp()
   const { hymn, verse } = useMemo(() => {
     const d = new Date()
-    return { hymn: hymnOfDay(libraryFor(lang).hymns, d), verse: verseOfDay(verses, d) }
+    return { hymn: hymnOfDay(libraryFor(lang).hymns, d), verse: verseOfDay(lang === 'mr' ? marathiVerses : verses, d) }
   }, [lang])
   const streak = data.streak.count
   return (
@@ -69,8 +69,8 @@ export function Today() {
       </section>
       <section className="window">
         <h2 className="eyebrow">{t.verseOfDay}</h2>
-        <blockquote lang="en">{verse.text}</blockquote>
-        <p className="muted" lang="en">{formatRef(verse.ref)} · {WEB_ATTRIBUTION}</p>
+        <blockquote lang={lang}>{verse.text}</blockquote>
+        <p className="muted" lang={lang}>{lang === 'mr' ? `${verse.ref} · ${IRV_ATTRIBUTION}` : `${formatRef(verse.ref)} · ${WEB_ATTRIBUTION}`}</p>
       </section>
     </div>
   )

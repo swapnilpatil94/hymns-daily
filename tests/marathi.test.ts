@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import abcjs from 'abcjs'
 import records from '../src/data/hymns.mr.json'
 import drafts from '../content/marathi/drafts.json'
-import { hymns } from '../src/data/hymns'
+import { hymns, marathiVerses, verses } from '../src/data/hymns'
 import { stripAbcText } from '../src/lib/abc'
 import { strings } from '../src/lib/i18n'
 import { MR_ID_OFFSET, buildMarathi, clearanceProblems, type MarathiRecord } from '../src/lib/marathi'
@@ -125,5 +125,17 @@ describe('typing files', () => {
       const t = parseTyped(readFileSync(`content/marathi/typing/${d.source.number}.txt`, 'utf8'))
       expect(t.syllables.length, `${d.source.number}`).toBeGreaterThan(0)
     }
+  })
+})
+
+describe('Marathi verse of the day', () => {
+  it('has one clean verse for every English reference', () => {
+    expect(marathiVerses).toHaveLength(verses.length)
+    marathiVerses.forEach((v, i) => {
+      const chapterVerse = verses[i].ref.split(' ').pop()!.replace(/\d/g, (d) => devanagariNumber(Number(d)))
+      expect(v.ref.endsWith(` ${chapterVerse}`), v.ref).toBe(true)
+      expect(v.text, v.ref).toMatch(/[\u0900-\u097f]/)
+      expect(v.text, v.ref).not.toMatch(/[\\|A-Za-z]/)
+    })
   })
 })

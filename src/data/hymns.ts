@@ -1,6 +1,7 @@
 import raw from './hymns.json'
 import rawMarathi from './hymns.mr.json'
 import versesRaw from './verses_web.json'
+import versesMarathiRaw from './verses_mr_irv.json'
 import type { Hymn, Language, Verse } from '../types'
 import { decodeEntities, formatVerse } from '../lib/text'
 import { buildIndex, type SearchIndex } from '../lib/search'
@@ -50,6 +51,8 @@ export const libraries: Record<Language, Library> = {
 export const libraryFor = (lang: Language): Library => (libraries[lang].hymns.length ? libraries[lang] : libraries.en)
 
 export const verses: Verse[] = versesRaw as Verse[]
+/** The same references in the same order, so both languages show the same verse on a given day. Refs are ready to display. */
+export const marathiVerses: Verse[] = versesMarathiRaw as Verse[]
 export const { searchIndex, categories, topics } = libraries.en
 
 const byId = new Map([...libraries.en.hymns, ...libraries.mr.hymns].map((h) => [h.n, h]))

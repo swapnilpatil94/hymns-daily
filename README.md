@@ -55,6 +55,8 @@ Google Play requires a **closed test with at least 12 testers opted in for 14 co
 ## Marathi
 The app supports Marathi hymns (`src/data/hymns.mr.json`, empty for now). Settings offers a Marathi interface; until a Marathi hymn passes the clearance rule, that interface lists the English hymns. How to add them: `content/marathi/README.md`.
 
+Marathi Verse of the Day: `src/data/verses_mr_irv.json` is taken from the Indian Revised Version (IRV) Marathi, © 2017, 2019 Bridge Connectivity Solutions, and stays under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source: https://ebible.org/Scriptures/mar_usfm.zip (downloaded 29 Nov 2026, SHA-256 `3f946e503992aca9809576e234a481b38720d2fd54f0a43c4a3db895ffe3c0ff`). The 147 references of the English list were selected; footnotes and formatting were removed. Keep the credit shown on the Today and About screens.
+
 ## Content and licences
 Hymns: Open Hymnal Project (public domain, filtered by credit year and author death year). Scripture: World English Bible (public domain). Soundfont: see `public/soundfonts/CREDITS.txt` (CC BY 3.0 family, keep the attribution in About). Do not add other hymn or Bible text without clearance.
 
