@@ -23,7 +23,8 @@ jobs:
             X-Frame-Options: DENY
           H
       - name: Verify token
-        run: curl -sf https://api.cloudflare.com/client/v4/user/tokens/verify -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | head -c 200
+        run: |
+          curl -sf https://api.cloudflare.com/client/v4/user/tokens/verify -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" | head -c 200
       - name: Create Pages project if missing
         run: npx wrangler pages project create "$PROJECT" --production-branch main || true
       - name: Deploy
