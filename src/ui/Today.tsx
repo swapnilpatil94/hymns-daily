@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Capacitor } from '@capacitor/core'
-import { libraries, verses } from '../data/hymns'
+import { libraryFor, verses } from '../data/hymns'
 import { hymnOfDay, verseOfDay } from '../lib/rotation'
 import { WEB_ATTRIBUTION, displayLines, formatRef } from '../lib/text'
 import { useApp } from '../state'
@@ -44,7 +44,7 @@ export function Today() {
   const { openHymn, data, lang, t } = useApp()
   const { hymn, verse } = useMemo(() => {
     const d = new Date()
-    return { hymn: hymnOfDay(libraries[lang].hymns, d), verse: verseOfDay(verses, d) }
+    return { hymn: hymnOfDay(libraryFor(lang).hymns, d), verse: verseOfDay(verses, d) }
   }, [lang])
   const streak = data.streak.count
   return (

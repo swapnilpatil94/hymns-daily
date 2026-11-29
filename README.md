@@ -53,7 +53,7 @@ Billing: purchases use `cordova-plugin-purchase` (Google Play Billing, no backen
 Google Play requires a **closed test with at least 12 testers opted in for 14 continuous days** before you can apply for production access. Start it early: recruit 15-20 testers (friends, church groups, family) to cover drop-outs, have them join via the opt-in link and keep the app installed, then apply for production in Play Console.
 
 ## Marathi
-The app supports Marathi hymns (`src/data/hymns.mr.json`, empty for now). Only records that pass the clearance rule are shown, and the language switch stays hidden until there is at least one. How to add them: `content/marathi/README.md`.
+The app supports Marathi hymns (`src/data/hymns.mr.json`, empty for now). Settings offers a Marathi interface; until a Marathi hymn passes the clearance rule, that interface lists the English hymns. How to add them: `content/marathi/README.md`.
 
 ## Content and licences
 Hymns: Open Hymnal Project (public domain, filtered by credit year and author death year). Scripture: World English Bible (public domain). Soundfont: see `public/soundfonts/CREDITS.txt` (CC BY 3.0 family, keep the attribution in About). Do not add other hymn or Bible text without clearance.

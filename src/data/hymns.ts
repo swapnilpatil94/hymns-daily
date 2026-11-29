@@ -46,8 +46,8 @@ export const libraries: Record<Language, Library> = {
   mr: library(buildMarathi(rawMarathi as MarathiRecord[], hymns)),
 }
 
-/** Languages that have at least one cleared hymn. The language switch is shown only when there is more than one. */
-export const languages: Language[] = (['en', 'mr'] as const).filter((l) => libraries[l].hymns.length > 0)
+/** Hymns to list in an interface language: its own once it has some, otherwise the English hymnal. */
+export const libraryFor = (lang: Language): Library => (libraries[lang].hymns.length ? libraries[lang] : libraries.en)
 
 export const verses: Verse[] = versesRaw as Verse[]
 export const { searchIndex, categories, topics } = libraries.en

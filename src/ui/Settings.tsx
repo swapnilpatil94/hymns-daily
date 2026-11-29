@@ -5,7 +5,7 @@ import { PRIVACY_POLICY_URL, STORE_URL } from '../lib/ids'
 import { setDailyReminder } from '../lib/reminder'
 import { WEB_ATTRIBUTION } from '../lib/text'
 import { useApp } from '../state'
-import { languages } from '../data/hymns'
+import { libraries } from '../data/hymns'
 import { strings } from '../lib/i18n'
 import type { Instrument, Language, ThemePref } from '../types'
 
@@ -30,13 +30,11 @@ export function Settings() {
   return (
     <div className="screen pad settings">
       <h1>{t.settings}</h1>
-      {languages.length > 1 && (
-        <label>{t.language} {lang === 'en' ? '/ भाषा' : '/ Language'}
-          <select value={lang} onChange={(e) => changeLanguage(e.target.value as Language)}>
-            <option value="en" lang="en">English</option><option value="mr" lang="mr">मराठी</option>
-          </select>
-        </label>
-      )}
+      <label>{t.language} {lang === 'en' ? '/ भाषा' : '/ Language'}
+        <select value={lang} onChange={(e) => changeLanguage(e.target.value as Language)}>
+          <option value="en" lang="en">English</option><option value="mr" lang="mr">मराठी</option>
+        </select>
+      </label>
       <label>{t.theme}
         <select value={theme} onChange={(e) => setSettings({ theme: e.target.value as ThemePref })}>
           <option value="system">{t.themeSystem}</option><option value="light">{t.themeLight}</option><option value="dark">{t.themeDark}</option>
@@ -71,8 +69,8 @@ export function Settings() {
       {about && (
         <div className="card" lang="en">
           <p>Hymns Daily: Hymn Book Offline</p>
-          <p>{languages.includes('mr') ? 'English hymn texts and all music' : 'Hymn texts and music'}: Open Hymnal Project (public domain)</p>
-          {languages.includes('mr') && <p>Marathi hymn texts: public-domain printed hymnals, named under each hymn.</p>}
+          <p>{libraries.mr.hymns.length > 0 ? 'English hymn texts and all music' : 'Hymn texts and music'}: Open Hymnal Project (public domain)</p>
+          {libraries.mr.hymns.length > 0 && <p>Marathi hymn texts: public-domain printed hymnals, named under each hymn.</p>}
           <p>Scripture: World English Bible. {WEB_ATTRIBUTION}</p>
           <p>Instrument samples: FluidR3_GM soundfont by Frank Wen, via midi-js-soundfonts. Licensed CC BY 3.0 (creativecommons.org/licenses/by/3.0).</p>
           <p>Fonts: Cinzel, Cormorant Garamond and EB Garamond, licensed SIL OFL 1.1.</p>

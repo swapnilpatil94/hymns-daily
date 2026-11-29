@@ -5,7 +5,6 @@ import { nextStreak } from './lib/rotation'
 import { initAds, showInterstitial } from './lib/ads'
 import { initBilling } from './lib/billing'
 import { strings, type Strings } from './lib/i18n'
-import { languages } from './data/hymns'
 import type { Language, Settings } from './types'
 
 interface Ctx {
@@ -16,7 +15,7 @@ interface Ctx {
   setAdsRemoved(v: boolean): void
   audioPlaying: React.RefObject<boolean>
   adsEnabled: boolean
-  /** The chosen language, or English while it has no hymns. */
+  /** Interface language. */
   lang: Language
   t: Strings
 }
@@ -60,7 +59,7 @@ export function AppProvider({ initial, onNavigate, children }: { initial: Persis
     if (show) void showInterstitial().then((shown) => shown && update((x) => ({ ...x, ads: registerShown(x.ads, Date.now()) })))
   }, [update, onNavigate])
 
-  const lang: Language = languages.includes(data.settings.language) ? data.settings.language : 'en'
+  const lang = data.settings.language
 
   const value = useMemo<Ctx>(() => ({
     lang,

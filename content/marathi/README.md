@@ -1,6 +1,6 @@
 # Adding Marathi hymns
 
-The app code is ready. The Marathi language switch appears in Settings as soon as `src/data/hymns.mr.json` holds at least one cleared hymn.
+The app code is ready. Settings already offers the Marathi interface; Marathi mode lists Marathi hymns as soon as `src/data/hymns.mr.json` holds at least one cleared hymn.
 
 ## Type one hymn
 

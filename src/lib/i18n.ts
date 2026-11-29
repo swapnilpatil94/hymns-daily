@@ -27,6 +27,7 @@ const en = {
   azIndex: 'A to Z index',
   count: (n: number) => `${n} hymns`,
   noMatch: 'No hymns match. Try fewer words.',
+  englishHymns: 'English hymns',
   favourite: 'Favourite',
   tuneLabel: (tune: string) => `Tune: ${tune}`,
   // Detail
@@ -125,6 +126,7 @@ const mr: Strings = {
   azIndex: 'अक्षरांनुसार सूची',
   count: (n) => `गीतसंख्या: ${d(n)}`,
   noMatch: 'गीत सापडले नाही. कमी शब्द वापरून पहा.',
+  englishHymns: 'सध्या गीते इंग्रजीत आहेत',
   favourite: 'आवडते',
   tuneLabel: (tune) => `चाल: ${tune}`,
   back: 'मागे',

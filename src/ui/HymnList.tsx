@@ -1,5 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react'
-import { libraries } from '../data/hymns'
+import { libraryFor } from '../data/hymns'
 import { azLetter, search } from '../lib/search'
 import { normalize } from '../lib/text'
 import { HymnRow } from './HymnRow'
@@ -11,9 +11,10 @@ const marathiOrder = new Intl.Collator('mr')
 
 export function HymnList() {
   const { lang, t } = useApp()
-  const { hymns, searchIndex, categories, topics } = libraries[lang]
-  const alpha = useMemo(() => [...hymns].sort((a, b) => lang === 'mr' ? marathiOrder.compare(a.title, b.title) : normalize(a.title).localeCompare(normalize(b.title))), [hymns, lang])
-  const letters = useMemo(() => lang === 'en' ? LETTERS : [...new Set(alpha.map(azLetter))], [alpha, lang])
+  const { hymns, searchIndex, categories, topics } = libraryFor(lang)
+  const content = hymns[0]?.lang ?? 'en' // language of the listed hymns, which may differ from the interface
+  const alpha = useMemo(() => [...hymns].sort((a, b) => content === 'mr' ? marathiOrder.compare(a.title, b.title) : normalize(a.title).localeCompare(normalize(b.title))), [hymns, content])
+  const letters = useMemo(() => content === 'en' ? LETTERS : [...new Set(alpha.map(azLetter))], [alpha, content])
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('')
   const [topic, setTopic] = useState('')
@@ -44,16 +45,16 @@ export function HymnList() {
               {topics.map((x) => <option key={x} value={x}>{x}</option>)}
             </select>
           )}
-          <button onClick={() => setSort(sort === 'num' ? 'az' : 'num')}>{sort === 'num' ? `${t.num(1)}-${t.num(hymns.length)}` : t.azSort}</button>
+          <button onClick={() => setSort(sort === 'num' ? 'az' : 'num')}>{sort === 'num' ? `${t.num(1)}-${t.num(hymns.length)}` : content === 'mr' ? t.azSort : 'A-Z'}</button>
         </div>
-        <p className="muted count">{t.count(results.length)}</p>
+        <p className="muted count">{t.count(results.length)}{content !== lang && ` · ${t.englishHymns}`}</p>
       </div>
       <div className="listwrap">
         <VirtualList className="vlist" items={results} rowHeight={64} scrollToIndex={jump} render={(h) => <HymnRow hymn={h} />} />
         {showIndex && (
           <div className="azindex" aria-label={t.azIndex}>
             {letters.map((l) => (
-              <button key={l} onClick={() => { const i = results.findIndex((h) => lang === 'mr' ? marathiOrder.compare(azLetter(h), l) >= 0 : azLetter(h) >= l); setJump(i < 0 ? results.length - 1 : i) ; setTimeout(() => setJump(null), 50) }}>{l}</button>
+              <button key={l} onClick={() => { const i = results.findIndex((h) => content === 'mr' ? marathiOrder.compare(azLetter(h), l) >= 0 : azLetter(h) >= l); setJump(i < 0 ? results.length - 1 : i) ; setTimeout(() => setJump(null), 50) }}>{l}</button>
             ))}
           </div>
         )}
