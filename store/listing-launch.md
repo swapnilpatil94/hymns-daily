@@ -1,4 +1,6 @@
-# Launch listing (proposed, not yet entered in Play Console)
+# Launch listing (submitted 29 Nov 2026 with release 1.0)
+
+Icon and feature graphic are declared as AI-made.
 
 Prepared 29 Nov 2026 from Google's [search](https://support.google.com/googleplay/android-developer/answer/4448378), [listing](https://support.google.com/googleplay/android-developer/answer/13393723) and [metadata](https://support.google.com/googleplay/android-developer/answer/9898842) guidance and current Play search results.
 
